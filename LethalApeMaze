@@ -1,0 +1,335 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Hapus UI lama jika ada
+if playerGui:FindFirstChild("ScriptAI_UI") then
+	playerGui.ScriptAI_UI:Destroy()
+end
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ScriptAI_UI"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- Kotak Utama Kecil Warna Hitam
+local fullSize = UDim2.new(0, 232, 0, 188)
+local collapsedSize = UDim2.new(0, 232, 0, 28)
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = fullSize
+mainFrame.Position = UDim2.new(0.5, -116, 0.5, -94)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim2.new(0, 6)
+mainCorner.Parent = mainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(45, 45, 45)
+mainStroke.Thickness = 1
+mainStroke.Parent = mainFrame
+
+-- Header / Top Bar
+local topBar = Instance.new("Frame")
+topBar.Name = "TopBar"
+topBar.Size = UDim2.new(1, 0, 0, 28)
+topBar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainFrame
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim2.new(0, 6)
+topCorner.Parent = topBar
+
+-- Title "SCRIPT AI" RGB
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, -60, 1, 0)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "SCRIPT AI"
+titleLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+titleLabel.TextSize = 13
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = topBar
+
+-- Tombol ^ / v (Buka Tutup)
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleButton"
+toggleBtn.Size = UDim2.new(0, 24, 0, 22)
+toggleBtn.Position = UDim2.new(1, -50, 0.5, -11)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+toggleBtn.Text = "^"
+toggleBtn.TextColor3 = Color3.fromRGB(235, 235, 235)
+toggleBtn.TextSize = 13
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Parent = topBar
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim2.new(0, 4)
+toggleCorner.Parent = toggleBtn
+
+-- Tombol X (Close)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "CloseButton"
+closeBtn.Size = UDim2.new(0, 24, 0, 22)
+closeBtn.Position = UDim2.new(1, -24, 0.5, -11)
+closeBtn.BackgroundColor3 = Color3.fromRGB(40, 18, 18)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 90, 90)
+closeBtn.TextSize = 12
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = topBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim2.new(0, 4)
+closeCorner.Parent = closeBtn
+
+-- Area Isi
+local bodyFrame = Instance.new("Frame")
+bodyFrame.Name = "BodyFrame"
+bodyFrame.Size = UDim2.new(1, -16, 1, -36)
+bodyFrame.Position = UDim2.new(0, 8, 0, 32)
+bodyFrame.BackgroundTransparency = 1
+bodyFrame.Parent = mainFrame
+
+local function createButton(name, text, yPos)
+	local btn = Instance.new("TextButton")
+	btn.Name = name
+	btn.Size = UDim2.new(1, 0, 0, 30)
+	btn.Position = UDim2.new(0, 0, 0, yPos)
+	btn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(240, 240, 240)
+	btn.TextSize = 11
+	btn.Font = Enum.Font.GothamSemibold
+	btn.Parent = bodyFrame
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim2.new(0, 5)
+	corner.Parent = btn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(50, 50, 50)
+	stroke.Thickness = 1
+	stroke.Parent = btn
+
+	return btn
+end
+
+local tpAreaBtn = createButton("TpAreaButton", "TP ComputerMazeArea", 0)
+local tpGateBtn = createButton("TpGateButton", "TP ComputerMazeGate", 34)
+local antiCheatBtn = createButton("AntiCheatButton", "Anti-Cheat Guard: OFF", 68)
+
+local infoLabel = Instance.new("TextLabel")
+infoLabel.Name = "InfoLabel"
+infoLabel.Size = UDim2.new(1, 0, 0, 24)
+infoLabel.Position = UDim2.new(0, 0, 0, 104)
+infoLabel.BackgroundTransparency = 1
+infoLabel.Text = "Status: Siap"
+infoLabel.TextColor3 = Color3.fromRGB(165, 165, 165)
+infoLabel.TextSize = 11
+infoLabel.Font = Enum.Font.Gotham
+infoLabel.Parent = bodyFrame
+
+-- Logika Anti-Cheat Guard (Sisi Klien / Stabilitas Karakter)
+local antiCheatEnabled = false
+local guardConnection = nil
+local hookApplied = false
+
+local function applyClientHookGuard()
+	if hookApplied or typeof(hookmetamethod) ~= "function" or typeof(getnamecallmethod) ~= "function" then
+		return
+	end
+
+	local oldNamecall
+	oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+		local method = getnamecallmethod()
+		if antiCheatEnabled and self == player and (method == "Kick" or method == "kick") then
+			return nil
+		end
+		return oldNamecall(self, ...)
+	end)
+
+	hookApplied = true
+end
+
+local function setAntiCheatState(state)
+	antiCheatEnabled = state
+	if antiCheatEnabled then
+		applyClientHookGuard()
+		antiCheatBtn.Text = "Anti-Cheat Guard: ON"
+		antiCheatBtn.BackgroundColor3 = Color3.fromRGB(20, 42, 28)
+		antiCheatBtn.TextColor3 = Color3.fromRGB(130, 255, 160)
+		infoLabel.Text = "Status: Guard Aktif"
+		infoLabel.TextColor3 = Color3.fromRGB(120, 255, 150)
+
+		if guardConnection then
+			guardConnection:Disconnect()
+		end
+
+		guardConnection = RunService.Heartbeat:Connect(function()
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if hum and hrp then
+				-- Cegah kecepatan jatuh ekstrem atau ragdoll/platform-stand macet setelah TP
+				if hrp.AssemblyLinearVelocity.Magnitude > 140 then
+					hrp.AssemblyLinearVelocity = Vector3.zero
+				end
+				if hum:GetState() == Enum.HumanoidStateType.FallingDown or hum:GetState() == Enum.HumanoidStateType.Ragdoll then
+					hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+				end
+			end
+		end)
+	else
+		antiCheatBtn.Text = "Anti-Cheat Guard: OFF"
+		antiCheatBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+		antiCheatBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+		infoLabel.Text = "Status: Guard Mati"
+		infoLabel.TextColor3 = Color3.fromRGB(165, 165, 165)
+
+		if guardConnection then
+			guardConnection:Disconnect()
+			guardConnection = nil
+		end
+	end
+end
+
+antiCheatBtn.MouseButton1Click:Connect(function()
+	setAntiCheatState(not antiCheatEnabled)
+end)
+
+-- Fungsi bantu mencari CFrame target
+local function getTargetCFrame(targetName)
+	local obj = Workspace:FindFirstChild(targetName) or Workspace:FindFirstChild(targetName, true)
+	if not obj then
+		return nil
+	end
+
+	if obj:IsA("BasePart") then
+		return obj.CFrame + Vector3.new(0, (obj.Size.Y * 0.5) + 3, 0)
+	elseif obj:IsA("Model") then
+		if obj.PrimaryPart then
+			return obj.PrimaryPart.CFrame + Vector3.new(0, 4, 0)
+		end
+		local part = obj:FindFirstChildWhichIsA("BasePart", true)
+		if part then
+			return part.CFrame + Vector3.new(0, 4, 0)
+		end
+	elseif obj:IsA("Folder") then
+		local part = obj:FindFirstChildWhichIsA("BasePart", true)
+		if part then
+			return part.CFrame + Vector3.new(0, 4, 0)
+		end
+	end
+
+	return nil
+end
+
+local function teleportTo(targetName, labelText)
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp then
+		infoLabel.Text = "Status: Karakter belum siap"
+		infoLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
+		return
+	end
+
+	local targetCF = getTargetCFrame(targetName)
+	if not targetCF then
+		infoLabel.Text = "Status: " .. targetName .. " tidak ada"
+		infoLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
+		return
+	end
+
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.CFrame = targetCF
+	infoLabel.Text = "Status: TP ke " .. labelText
+	infoLabel.TextColor3 = Color3.fromRGB(120, 255, 150)
+end
+
+tpAreaBtn.MouseButton1Click:Connect(function()
+	teleportTo("ComputerMazeArea", "MazeArea")
+end)
+
+tpGateBtn.MouseButton1Click:Connect(function()
+	teleportTo("ComputerMazeGate", "MazeGate")
+end)
+
+-- Logika Buka Tutup (^ saat terbuka -> klik jadi tutup & tampilkan v)
+local isOpen = true
+toggleBtn.MouseButton1Click:Connect(function()
+	isOpen = not isOpen
+	if isOpen then
+		mainFrame.Size = fullSize
+		bodyFrame.Visible = true
+		toggleBtn.Text = "^"
+	else
+		bodyFrame.Visible = false
+		mainFrame.Size = collapsedSize
+		toggleBtn.Text = "v"
+	end
+end)
+
+-- Logika Tutup Permanen UI (X)
+closeBtn.MouseButton1Click:Connect(function()
+	setAntiCheatState(false)
+	screenGui:Destroy()
+end)
+
+-- Drag UI menggunakan TopBar
+local dragging = false
+local dragInput, dragStart, startPos
+
+topBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+topBar.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- Animasi Warna RGB pada Teks "SCRIPT AI"
+local hue = 0
+RunService.RenderStepped:Connect(function(dt)
+	if not screenGui.Parent then return end
+	hue = (hue + dt * 0.25) % 1
+	titleLabel.TextColor3 = Color3.fromHSV(hue, 1, 1)
+end)
